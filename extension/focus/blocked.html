@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Focus Mode — Site Blocked</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --border: #1e1e2e;
+      --text: #e0e0e8;
+      --text-dim: #6e6e8a;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --warn: #f59e0b;
+      --success: #10b981;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      text-align: center;
+      max-width: 520px;
+      padding: 48px 32px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .shield {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 32px;
+      background: var(--accent-glow);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .shield svg {
+      width: 40px;
+      height: 40px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .domain {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: var(--accent);
+      background: var(--accent-glow);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      display: inline-block;
+      margin-bottom: 24px;
+      border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .message {
+      color: var(--text-dim);
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 36px;
+    }
+
+    .timer-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      display: none;
+    }
+
+    .timer-box.visible { display: block; }
+
+    .timer-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+
+    .timer-value {
+      font-size: 36px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .phase-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 8px;
+    }
+
+    .phase-work { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+    .phase-break { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 24px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: var(--border);
+      border-color: var(--text-dim);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5558e6;
+    }
+
+    .quote {
+      margin-top: 48px;
+      padding: 20px;
+      border-left: 2px solid var(--accent);
+      text-align: left;
+    }
+
+    .quote-text {
+      font-style: italic;
+      color: var(--text-dim);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .quote-author {
+      color: var(--text-dim);
+      font-size: 12px;
+      margin-top: 8px;
+      opacity: 0.6;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="shield">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+    </div>
+
+    <h1>Stay Focused</h1>
+    <div class="domain" id="blocked-domain">—</div>
+
+    <p class="message">
+      This site is blocked during focus time.<br>
+      Get back to what matters.
+    </p>
+
+    <div class="timer-box" id="timer-box">
+      <div class="timer-label">Time remaining</div>
+      <div class="timer-value" id="timer-value">25:00</div>
+      <div class="phase-badge phase-work" id="phase-badge">WORK</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="btn-back" onclick="history.back()">Go Back</button>
+      <button class="btn btn-primary" id="btn-close" onclick="window.close()">Close Tab</button>
+    </div>
+
+    <div class="stats-row" id="stats-row" style="display:none">
+      <div class="stat">
+        <div class="stat-num" id="stat-blocked">0</div>
+        <div class="stat-label">Blocked today</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="stat-pomodoros">0</div>
+        <div class="stat-label">Pomodoros</div>
+      </div>
+    </div>
+
+    <div class="quote" id="quote-block">
+      <div class="quote-text" id="quote-text"></div>
+      <div class="quote-author" id="quote-author"></div>
+    </div>
+  </div>
+
+  <script src="blocked.js"></script>
+</body>
+</html>

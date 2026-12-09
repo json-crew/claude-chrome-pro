@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Open Claude in Chrome",
-  "version": "1.0.0",
-  "description": "Claude in Chrome, open source. No domain blocklist. Any Chromium browser.",
+  "name": "Claude Chrome Pro",
+  "version": "2.0.0",
+  "description": "Claude in Chrome — open source, no domain blocklist, any Chromium browser + Focus Mode, Pomodoro, site blocking & usage stats.",
   "minimum_chrome_version": "116",
   "permissions": [
     "tabs",
@@ -15,7 +15,9 @@
     "storage",
     "alarms",
     "offscreen",
-    "clipboardWrite"
+    "clipboardWrite",
+    "notifications",
+    "webNavigation"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -25,7 +27,8 @@
     "type": "module"
   },
   "action": {
-    "default_title": "Open Claude in Chrome \u2014 click to start/stop recording"
+    "default_popup": "popup/popup.html",
+    "default_title": "Claude Chrome Pro"
   },
   "options_page": "recorder/options.html",
   "content_scripts": [

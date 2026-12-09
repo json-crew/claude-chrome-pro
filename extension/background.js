@@ -3306,3 +3306,148 @@ async function recoverTabGroupState() {
 
 recoverTabGroupState();
 connectNativeHost();
+
+// --- Focus Mode: site blocking via webNavigation ---
+// Intercepts navigation to blocked sites and redirects to the blocked page.
+// Runs independently of the MCP automation — this is a productivity feature.
+
+const FOCUS_STORAGE_KEY_BG = "ocic_focus_v1";
+const FOCUS_STATS_KEY_BG = "ocic_focus_stats_v1";
+
+function extractDomainBg(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ""); }
+  catch { return null; }
+}
+
+function domainMatchesBg(pageDomain, blockedDomain) {
+  if (!pageDomain || !blockedDomain) return false;
+  const pd = pageDomain.toLowerCase();
+  const bd = blockedDomain.toLowerCase();
+  return pd === bd || pd.endsWith("." + bd);
+}
+
+async function checkFocusBlock(url) {
+  if (!url || url.startsWith("chrome") || url.startsWith("about:") || url.startsWith("chrome-extension://")) return false;
+  const domain = extractDomainBg(url);
+  if (!domain) return false;
+
+  let cfg;
+  try {
+    const stored = await chrome.storage.local.get(FOCUS_STORAGE_KEY_BG);
+    cfg = stored[FOCUS_STORAGE_KEY_BG] || {};
+  } catch { return false; }
+
+  if (!cfg.enabled && !(cfg.pomodoro && cfg.pomodoro.active)) return false;
+
+  const blocklist = new Set([...(cfg.blocklist || []), ...(cfg.customBlocklist || [])]);
+  for (const a of (cfg.allowlist || [])) blocklist.delete(a);
+
+  const isBlocked = [...blocklist].some(bd => domainMatchesBg(domain, bd));
+  if (!isBlocked) return false;
+
+  // Pomodoro takes priority
+  if (cfg.pomodoro && cfg.pomodoro.active) {
+    if (cfg.pomodoro.phase === "work") return true;
+    if ((cfg.pomodoro.phase === "break" || cfg.pomodoro.phase === "longBreak") && cfg.pomodoro.blockDuringBreak) return true;
+    if (cfg.pomodoro.phase !== "work" && !cfg.pomodoro.blockDuringBreak) return false;
+  }
+
+  // Schedule check
+  if (cfg.schedule && cfg.schedule.enabled) {
+    const now = new Date();
+    const day = now.getDay();
+    if (!(cfg.schedule.days || []).includes(day)) return false;
+    const mins = now.getHours() * 60 + now.getMinutes();
+    const start = (cfg.schedule.startHour || 0) * 60 + (cfg.schedule.startMinute || 0);
+    const end = (cfg.schedule.endHour || 0) * 60 + (cfg.schedule.endMinute || 0);
+    if (mins < start || mins >= end) return false;
+  }
+
+  return cfg.enabled;
+}
+
+async function recordFocusBlock(domain) {
+  try {
+    const stored = await chrome.storage.local.get(FOCUS_STATS_KEY_BG);
+    const stats = stored[FOCUS_STATS_KEY_BG] || { daily: {}, blocked: {}, pomodoroCompleted: 0 };
+    const today = new Date().toISOString().slice(0, 10);
+    if (!stats.daily[today]) stats.daily[today] = {};
+    stats.daily[today][domain] = (stats.daily[today][domain] || 0) + 1;
+    stats.blocked[domain] = (stats.blocked[domain] || 0) + 1;
+    await chrome.storage.local.set({ [FOCUS_STATS_KEY_BG]: stats });
+  } catch {}
+}
+
+// Use webNavigation to intercept before the page loads
+chrome.webNavigation.onBeforeNavigate.addListener(async (details) => {
+  if (details.frameId !== 0) return; // only main frame
+  const url = details.url;
+  const shouldBlock = await checkFocusBlock(url);
+  if (shouldBlock) {
+    const domain = extractDomainBg(url);
+    await recordFocusBlock(domain);
+    const redirectUrl = chrome.runtime.getURL(
+      `focus/blocked.html?domain=${encodeURIComponent(domain)}&url=${encodeURIComponent(url)}`
+    );
+    try {
+      await chrome.tabs.update(details.tabId, { url: redirectUrl });
+    } catch {}
+  }
+});
+
+// Pomodoro background tick (advance phases even when popup is closed)
+chrome.alarms.create("pomodoro_tick", { periodInMinutes: 0.25 });
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name !== "pomodoro_tick") return;
+  try {
+    const stored = await chrome.storage.local.get(FOCUS_STORAGE_KEY_BG);
+    const cfg = stored[FOCUS_STORAGE_KEY_BG];
+    if (!cfg || !cfg.pomodoro || !cfg.pomodoro.active || !cfg.pomodoro.startedAt) return;
+
+    const pom = cfg.pomodoro;
+    let duration;
+    if (pom.phase === "work") duration = pom.workMinutes;
+    else if (pom.phase === "longBreak") duration = pom.longBreakMinutes;
+    else duration = pom.breakMinutes;
+
+    const elapsed = (Date.now() - pom.startedAt) / 1000 / 60;
+    if (elapsed < duration) return;
+
+    // Advance phase
+    if (pom.phase === "work") {
+      // Record pomodoro completion
+      const statsStored = await chrome.storage.local.get(FOCUS_STATS_KEY_BG);
+      const stats = statsStored[FOCUS_STATS_KEY_BG] || { daily: {}, blocked: {}, pomodoroCompleted: 0 };
+      const today = new Date().toISOString().slice(0, 10);
+      if (!stats.daily[today]) stats.daily[today] = {};
+      stats.daily[today]._pomodoros = (stats.daily[today]._pomodoros || 0) + 1;
+      stats.pomodoroCompleted = (stats.pomodoroCompleted || 0) + 1;
+      await chrome.storage.local.set({ [FOCUS_STATS_KEY_BG]: stats });
+
+      if (pom.currentSession >= pom.sessionsBeforeLong) {
+        pom.phase = "longBreak";
+        pom.currentSession = 0;
+      } else {
+        pom.phase = "break";
+      }
+    } else {
+      pom.phase = "work";
+      pom.currentSession++;
+    }
+    pom.startedAt = Date.now();
+    cfg.pomodoro = pom;
+    await chrome.storage.local.set({ [FOCUS_STORAGE_KEY_BG]: cfg });
+
+    if (cfg.notifications) {
+      try {
+        const msg = pom.phase === "work" ? "Time to focus!" : "Take a break!";
+        chrome.notifications.create({
+          type: "basic",
+          iconUrl: "icons/icon128.png",
+          title: "Pomodoro",
+          message: msg,
+        });
+      } catch {}
+    }
+  } catch {}
+});

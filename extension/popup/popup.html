@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Claude Chrome Pro</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <span>Claude Chrome Pro</span>
+      </div>
+      <div class="header-badges">
+        <span class="badge badge-mcp" id="mcp-status">MCP</span>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="focus">Focus</button>
+      <button class="tab" data-tab="pomodoro">Pomodoro</button>
+      <button class="tab" data-tab="sites">Sites</button>
+      <button class="tab" data-tab="stats">Stats</button>
+    </nav>
+
+    <!-- Focus Tab -->
+    <section class="panel active" id="panel-focus">
+      <div class="focus-toggle-row">
+        <div>
+          <div class="label">Focus Mode</div>
+          <div class="sublabel">Block distracting sites</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="focus-enabled">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="focus-toggle-row">
+        <div>
+          <div class="label">Schedule</div>
+          <div class="sublabel" id="schedule-desc">Off</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="schedule-enabled">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="schedule-config" id="schedule-config" style="display:none">
+        <div class="row">
+          <div class="time-inputs">
+            <input type="time" id="schedule-start" value="09:00">
+            <span class="time-sep">to</span>
+            <input type="time" id="schedule-end" value="17:00">
+          </div>
+        </div>
+        <div class="days-row">
+          <button class="day-btn" data-day="1">M</button>
+          <button class="day-btn" data-day="2">T</button>
+          <button class="day-btn" data-day="3">W</button>
+          <button class="day-btn" data-day="4">T</button>
+          <button class="day-btn" data-day="5">F</button>
+          <button class="day-btn" data-day="6">S</button>
+          <button class="day-btn" data-day="0">S</button>
+        </div>
+      </div>
+
+      <div class="focus-toggle-row">
+        <div>
+          <div class="label">Strict Mode</div>
+          <div class="sublabel">Can't disable during Pomodoro work</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="strict-mode">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="focus-toggle-row">
+        <div>
+          <div class="label">Notifications</div>
+          <div class="sublabel">Pomodoro phase alerts</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="notifications-enabled">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="info-box" id="focus-status">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span>Focus mode is off. Toggle it above or start a Pomodoro.</span>
+      </div>
+    </section>
+
+    <!-- Pomodoro Tab -->
+    <section class="panel" id="panel-pomodoro">
+      <div class="pomodoro-display">
+        <div class="pom-timer" id="pom-timer">25:00</div>
+        <div class="pom-phase" id="pom-phase">Ready</div>
+        <div class="pom-sessions" id="pom-sessions"></div>
+      </div>
+
+      <div class="pom-controls">
+        <button class="btn btn-primary" id="pom-start">Start</button>
+        <button class="btn" id="pom-stop" style="display:none">Stop</button>
+        <button class="btn" id="pom-skip" style="display:none">Skip</button>
+      </div>
+
+      <div class="pom-settings">
+        <div class="setting-row">
+          <span>Work</span>
+          <div class="stepper">
+            <button class="step-btn" data-target="pom-work" data-dir="-1">-</button>
+            <span id="pom-work-val">25</span><span class="unit">min</span>
+            <button class="step-btn" data-target="pom-work" data-dir="1">+</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Break</span>
+          <div class="stepper">
+            <button class="step-btn" data-target="pom-break" data-dir="-1">-</button>
+            <span id="pom-break-val">5</span><span class="unit">min</span>
+            <button class="step-btn" data-target="pom-break" data-dir="1">+</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Long break</span>
+          <div class="stepper">
+            <button class="step-btn" data-target="pom-long" data-dir="-1">-</button>
+            <span id="pom-long-val">15</span><span class="unit">min</span>
+            <button class="step-btn" data-target="pom-long" data-dir="1">+</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Sessions before long</span>
+          <div class="stepper">
+            <button class="step-btn" data-target="pom-count" data-dir="-1">-</button>
+            <span id="pom-count-val">4</span>
+            <button class="step-btn" data-target="pom-count" data-dir="1">+</button>
+          </div>
+        </div>
+        <div class="focus-toggle-row" style="padding: 0; border: none;">
+          <div>
+            <div class="label" style="font-size:13px">Block during breaks</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="pom-block-break">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sites Tab -->
+    <section class="panel" id="panel-sites">
+      <div class="add-site-row">
+        <input type="text" id="add-site-input" placeholder="Add domain (e.g. news.ycombinator.com)" spellcheck="false">
+        <button class="btn btn-primary btn-sm" id="add-site-btn">Add</button>
+      </div>
+
+      <div class="site-section">
+        <div class="section-header">
+          <span>Blocked Sites</span>
+          <button class="btn-link" id="reset-defaults">Reset to defaults</button>
+        </div>
+        <div class="site-list" id="site-list"></div>
+      </div>
+
+      <div class="site-section">
+        <div class="section-header">
+          <span>Allowlist</span>
+          <span class="sublabel">Exceptions from blocklist</span>
+        </div>
+        <div class="add-site-row">
+          <input type="text" id="add-allow-input" placeholder="Allow domain..." spellcheck="false">
+          <button class="btn btn-sm" id="add-allow-btn">Allow</button>
+        </div>
+        <div class="site-list" id="allow-list"></div>
+      </div>
+    </section>
+
+    <!-- Stats Tab -->
+    <section class="panel" id="panel-stats">
+      <div class="stats-overview">
+        <div class="stat-card">
+          <div class="stat-num" id="stats-blocked-today">0</div>
+          <div class="stat-label">Blocked today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stats-pom-today">0</div>
+          <div class="stat-label">Pomodoros today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stats-pom-total">0</div>
+          <div class="stat-label">Total pomodoros</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <span>Top blocked sites today</span>
+      </div>
+      <div class="top-sites" id="top-sites"></div>
+
+      <div class="section-header" style="margin-top:16px">
+        <span>Last 7 days</span>
+      </div>
+      <div class="chart" id="chart-7d"></div>
+
+      <button class="btn btn-sm" id="clear-stats" style="margin-top:12px">Clear all stats</button>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

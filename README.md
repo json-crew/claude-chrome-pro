@@ -2,24 +2,23 @@
   <img src="extension/icons/icon128.png" width="96" alt="Open Claude in Chrome">
 </p>
 
-<h1 align="center">Open Claude in Chrome</h1>
+<h1 align="center">Claude Chrome Pro</h1>
 
 <p align="center">
   <em>Official Claude in Chrome gives you 58 blocked domains and two browsers.<br/>
-  <strong>Open Claude in Chrome gives you the whole web.</strong></em>
+  <strong>Claude Chrome Pro gives you the whole web + Focus Mode.</strong></em>
   <br/>
-  <sub>Clean-room reimplementation of Anthropic's browser extension. No blocklist. Any Chromium browser. 100% feature &amp; performance parity.</sub>
+  <sub>Fork of Open Claude in Chrome with built-in productivity tools: site blocking, Pomodoro timer, usage stats.<br/>No AI blocklist. Any Chromium browser. 100% feature &amp; performance parity.</sub>
   <br/>
-  <sub>by <a href="https://noemica.io">noemica</a></sub>
+  <sub>Based on <a href="https://github.com/noemica-io/open-claude-in-chrome">noemica's open-claude-in-chrome</a> (MIT)</sub>
 </p>
 
 <p align="center">
   <a href="#whats-different">What's different</a> ·
+  <a href="#focus-mode">Focus Mode</a> ·
   <a href="#installation">Install</a> ·
   <a href="#imitation-learning-recording">Imitation learning</a> ·
-  <a href="#architecture">Architecture</a> ·
-  <a href="https://youtu.be/n4-2fjOsGhw">Demo</a> ·
-  <a href="https://www.noemica.io/blog/reverse-engineered-claude-in-chrome">How I built it</a>
+  <a href="#architecture">Architecture</a>
 </p>
 
 ---
@@ -38,13 +37,15 @@ The official [Claude in Chrome](https://code.claude.com/docs/en/chrome) extensio
 
 ## What's Different
 
-| | Claude in Chrome | Open Claude in Chrome |
+| | Claude in Chrome | Claude Chrome Pro |
 |---|---|---|
-| **Domain blocklist** | 58 blocked domains across 11 categories | No blocklist. Navigate anywhere. |
+| **AI Domain blocklist** | 58 blocked domains across 11 categories | No AI blocklist. Navigate anywhere. |
 | **Browser support** | Chrome and Edge only | Any Chromium browser (Chrome, Edge, Brave, Arc, Opera, Vivaldi, etc.) |
 | **Source code** | Closed source | Open source (MIT) |
 | **Tools** | 21 MCP tools | Same 21 MCP tools |
 | **Performance** | Baseline | Identical |
+| **Focus Mode** | None | Built-in site blocker, Pomodoro timer, usage stats |
+| **Popup UI** | None | Full settings panel via extension icon |
 
 ### Blocked Domains in the Official Extension
 
@@ -62,7 +63,46 @@ The official [Claude in Chrome](https://code.claude.com/docs/en/chrome) extensio
 | News/Media | NYT, WSJ, Barron's, MarketWatch, Bloomberg, Reuters, Economist, Wired, Vogue |
 | Social Media | Reddit |
 
-Open Claude in Chrome has **none of these restrictions**.
+Claude Chrome Pro has **none of these AI restrictions** — Claude can automate any site.
+
+## Focus Mode
+
+Claude Chrome Pro adds a full productivity suite **you control**, independent of AI automation:
+
+### Site Blocking
+- **15 pre-configured distracting sites** (Reddit, Twitter/X, YouTube, TikTok, Instagram, Facebook, etc.)
+- Add/remove custom domains with one click
+- Allowlist: exempt specific sites from blocking
+- Beautiful blocked page with motivational quotes
+
+### Pomodoro Timer
+- Configurable work/break/long-break durations
+- Visual session tracking with dot indicators
+- Auto-advance between phases (runs in background)
+- Desktop notifications on phase changes
+- Block sites during work, optionally during breaks too
+
+### Schedule
+- Set active hours (e.g., 9:00–17:00)
+- Pick active days (Mon–Fri by default)
+- Sites only blocked during scheduled hours
+
+### Strict Mode
+- When enabled, can't disable focus during Pomodoro work phases
+- Prevents "just 5 minutes" temptation
+
+### Usage Stats
+- Daily blocked attempt counter
+- Top blocked sites ranking
+- 7-day history chart
+- Pomodoro completion tracking
+
+### Popup UI
+Click the extension icon to access all settings — dark theme, clean interface:
+- **Focus tab**: Toggle focus, schedule, strict mode
+- **Pomodoro tab**: Timer display, start/stop/skip, duration settings
+- **Sites tab**: Manage blocklist and allowlist
+- **Stats tab**: View your productivity data
 
 ## Does it actually match the official extension?
 
